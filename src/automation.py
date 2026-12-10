@@ -7,6 +7,7 @@ See the config directory for a template and examples.
 This script accepts two arguments: a path to a configuration file and a token.
 """
 
+import csv
 import functools
 import importlib
 import os
@@ -17,6 +18,7 @@ from atlassian import Jira
 
 from utils.configuration import Config
 from utils.jira import set_non_compliant_flag
+from utils.konflux_org import KonfluxOrganization
 
 
 @click.command(
@@ -47,13 +49,26 @@ from utils.jira import set_non_compliant_flag
     default=os.environ.get("JIRA_USER"),
     required=False,
 )
-def main(dry_run: bool, config_file: str, token: str, user: str) -> None:
+@click.option(
+    "--org-csv-path",
+    help="Path to CSV with organization information",
+    default=os.environ.get("ORG_CSV_PATH"),
+    required=False,
+)
+def main(
+    dry_run: bool, config_file: str, token: str, user: str, org_csv_path: str
+) -> None:
     config = Config.load(config_file)
     Config.validate(config)
 
     jira_client = Jira(
         url=config["jira"]["url"], cloud=True, username=user, password=token
     )
+    konflux_org = None
+    if org_csv_path:
+        with open(org_csv_path, "r") as csv_file:
+            csv_reader = csv.reader(csv_file)
+            konflux_org = KonfluxOrganization(csv_reader)
     jira_module = importlib.import_module("utils.jira")
     rules_modules = {
         "program": importlib.import_module("rules.program"),
@@ -88,6 +103,7 @@ def main(dry_run: bool, config_file: str, token: str, user: str) -> None:
                 group_rules,
                 dry_run,
                 config["comments"]["footer"],
+                konflux_org,
             )
     print("\nDone.")
 
@@ -99,6 +115,7 @@ def process_type(
     group_checks: list[callable],
     dry_run: bool,
     footer: str,
+    konflux_org: KonfluxOrganization = None,
 ) -> None:
     count = len(issues)
     for index, issue in enumerate(issues):
@@ -115,6 +132,7 @@ def process_type(
             "jira_client": jira_client,
             "updates": [],
             "non-compliant": False,
+            "konflux_org": konflux_org,
         }
         for check in checks:
             check(issue, context, dry_run)
@@ -131,6 +149,7 @@ def process_type(
         "updates": [],
         "non-compliant": False,
         "footer": footer,
+        "konflux_org": konflux_org,
     }
     for check in group_checks:
         check(issues, context, dry_run)
