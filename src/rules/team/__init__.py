@@ -10,6 +10,7 @@ from .priority_from_rank_by_component import check_priority_from_rank_by_compone
 from .quarter_label import check_quarter_label
 from .rank import check_rank
 from .rank_with_order_by import check_rank_with_order_by
+from .sign_off_create import check_if_sign_offs_exist
 from .status import set_status_from_children
 from .target_dates import check_target_dates
 from .timesensitive_rank import check_timesensitive_rank
@@ -30,4 +31,5 @@ __all__ = [
     check_timesensitive_rank,
     check_fixversion_rank,
     set_status_from_children,
+    check_if_sign_offs_exist,
 ]

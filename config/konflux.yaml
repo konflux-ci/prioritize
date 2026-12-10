@@ -27,6 +27,7 @@ team_automation:
       # collector: get_issues
       rules:
         - check_due_date_by_fixversion
+        - check_if_sign_offs_exist
       group_rules:
         - rule: check_timesensitive_rank
           kwargs:

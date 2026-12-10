@@ -15,6 +15,12 @@ Examples of rules that can be applied by __automation__:
   * When 2 child issues belong to the same project, and their parent issues also belong to the
     same project, the child issues ranking must reflect the ranking of the parent issues.
 
+# Konflux Org CSV
+
+Some rules require information about Konflux organization and team structure. These can be provided by downloading `Konflux Team Structure` sheet
+from [`SecureFlow: Team Structure and more`|https://docs.google.com/spreadsheets/d/1meAQQVmBRUmBYw97JV4eszv4_ugJxbER0WPSdj4y-Ew/edit?usp=sharing]
+Google Sheet in CSV format.
+
 ## Development Environment
 
 # VSCode
